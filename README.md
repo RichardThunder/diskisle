@@ -1,87 +1,211 @@
 # SpaceSniffer for macOS
 
-基于 Windows 版公开交互设计独立开发的 macOS 磁盘空间分析器。中文界面，支持浅色和深色外观，要求 macOS 14 或更高版本。与 Uderzo Software 无隶属关系。
+用一张交互式矩形树图找出最占空间的文件和文件夹。**方块越大，占用越多。** 扫描过程中就能进入目录、筛选文件，最后在访达中定位原文件。扫描只读取元数据，分析在本机完成，应用没有直接删除文件的操作。
+
+**macOS 14 或更高版本** · Apple Silicon 与 Intel 通用 · 中文界面 · 浅色与深色外观 · [MIT 许可](LICENSE)
+
+[下载安装](#下载安装) · [第一次扫描](#第一次扫描) · [组合筛选](#组合筛选) · [快捷键](#快捷键) · [从零构建](#从零构建) · [常见问题](#常见问题)
+
+本项目参考 Windows 版 [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/) 的公开交互设计独立开发，与 Uderzo Software 无隶属关系。
 
 ## 下载安装
 
-[查看最新版本](https://github.com/RichardThunder/space_sniffer4mac/releases/latest) · macOS 14+ · Apple Silicon 和 Intel 通用
+打开 [GitHub Releases 最新版本](https://github.com/RichardThunder/space_sniffer4mac/releases/latest)，在 **Assets** 中任选一种安装包。三种格式包含同一个应用，无需重复安装。仅使用应用时无需安装 Xcode。GitHub 自动生成的 `Source code` 压缩包供自行构建使用。
 
-| 下载 | 安装方式 |
+| 下载 | 适合场景 |
 | --- | --- |
-| [DMG 磁盘镜像](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.dmg) | 打开镜像，把 SpaceSniffer 拖入 Applications |
-| [PKG 安装包](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.pkg) | 双击后按系统安装向导安装到「应用程序」 |
-| [ZIP 压缩包](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.zip) | 解压后将应用复制到「应用程序」 |
+| [SpaceSniffer-macOS.dmg](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.dmg) | 推荐。用访达拖放安装 |
+| [SpaceSniffer-macOS.pkg](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.pkg) | 用系统安装向导安装到 `/Applications` |
+| [SpaceSniffer-macOS.zip](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.zip) | 解压后自行选择存放位置 |
 
-应用使用本地 ad hoc 签名，PKG 未签名，发布包未经 Apple 公证。macOS 可能会阻止首次打开。可以对照 [SHA-256 校验文件](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SHA256SUMS.txt) 核对下载内容，或按下方步骤从源码构建。
+### 核对下载文件
 
-## 使用
-
-1. 选择磁盘、常用位置或把一个文件夹拖入窗口。按 ⌘O 可打开系统选择器，在选择器中用 ⇧⌘G 输入路径。
-2. 矩形面积表示当前统计方式下的占用，父目录内嵌子项。单击选择并局部展开，双击进入目录。双击文件在访达中定位。悬停查看路径和大小。
-3. 单击斜纹块查看该目录的完整列表。零字节文件和空目录不占面积，但会出现在列表和 CSV 里。右栏可查看文件大小、修改日期和子项排名。
-4. 右键或用详情栏给文件与目录添加临时颜色标记。后代继承标记用于筛选。切换扫描位置或关闭窗口会清空标记，不写入访达标签。
-5. 显示选项可切换按目录、按文件类型或经典文件夹与文件配色，也可开启「内容变化时自动重扫」。检测到变化时默认只提示刷新。开启自动重扫后会合并短时间内的事件，再扫描整个所选位置。
-
-| 快捷键 | 功能 |
-| --- | --- |
-| ⌘N / ⌘O / ⌥⌘O | 新窗口、选择文件夹、返回起始页 |
-| ⌘R | 重扫或停止。停止后保留已统计结果 |
-| ⌘[ / ⌘] / ⌘↑ / ⇧⌘↑ | 后退、前进、上一级、扫描根目录 |
-| ⌘− / ⌘+ | 调整树图展开层级，范围为 1 到 8 |
-| ⌘F / ⌘L / ⌘I | 筛选、切换列表与树图、切换详情栏 |
-| 1–4 / 0 | 树图有焦点时，给悬停或所选项目标色、清除单项标色 |
-| ⌘E | 将当前目录下符合筛选的结果导出为 UTF-8 CSV，包含绝对路径 |
-| ⌘? | 使用指南 |
-
-### 筛选
-
-边输入边筛选，使用缓存的扫描结果。用分号分隔条件，文件名和颜色的正向匹配取并集，再与目录、大小、时间及排除条件组合。文件大小支持十进制 KB、MB、GB、TB 和二进制 KiB、MiB、GiB、TiB，默认按磁盘占用比较。时间按修改日期计算，一个月按 30 天、年按 365 天计算。
-
-| 输入 | 结果 |
-| --- | --- |
-| `report` | 名称包含 report 的文件及同名匹配目录中的文件 |
-| `*.jpg;*.heic;>5mb` | 超过 5 MB 的两类图片 |
-| `*.mov;>6months;|draft*` | 超过半年未更新的 MOV，排除以 draft 开头的文件 |
-| `\Downloads;>=1gb` | 名称匹配 Downloads 的目录下至少 1 GB 的文件 |
-| `:red`、`:yellow`、`:green`、`:blue` | 匹配对应标记及其后代 |
-| `|:all` | 排除所有已标记项及其后代 |
-
-### 统计范围和权限
-
-- 仅遍历元数据，包含隐藏文件和应用包内部目录。不读取文件内容，不提供直接删除操作。CSV 仅在选定导出位置后写入。
-- 默认磁盘占用取 `st_blocks × 512`，文件大小取 `st_size`。稀疏、压缩文件或云端占位文件可能有显著差异。目录显示所含普通文件之和，不计目录自身元数据。
-- 不跟随子目录中的符号链接，特殊文件和其他卷的挂载点会跳过。硬链接按设备与 inode 在一次扫描内去重，计在首先遍历到的路径下。扫描启动盘时通过正常路径访问系统卷与数据卷，排除重复挂载入口 `/System/Volumes` 与 `/Volumes`。
-- 整卷概览按系统返回的容量与可用空间展示。APFS 克隆共享数据块、快照、系统开销及受保护目录会造成差额。文件占用合计不等于删除后一定能释放的空间。
-- 未授权位置可能触发系统提示。点底部警告查看前 100 条错误。如需分析受保护目录，可自行在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中授权此应用，重启后重新扫描。应用不会自动提权。
-- 网络卷的变化通知受文件系统支持情况影响，可以手动重扫。自动重扫默认关闭，频繁写入的大目录建议保留此设置。
-
-## 构建和测试
-
-使用已安装的 Xcode 工具链，无第三方依赖。可用 Xcode 打开 `Package.swift`。本地验证使用 Xcode 27.3 与 Swift 6.4.4。
+从同一个版本下载 [SHA256SUMS.txt](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SHA256SUMS.txt)，与安装包一起放到「下载」目录。打开「终端」，以下命令以 DMG 为例，只检查这一份文件。
 
 ```sh
+cd "$HOME/Downloads"
+grep '  SpaceSniffer-macOS.dmg$' SHA256SUMS.txt | shasum -a 256 -c -
+```
+
+如果下载了 PKG 或 ZIP，把命令中的 `.dmg` 改成 `.pkg` 或 `.zip`。看到 `OK` 表明文件与该版本的校验值一致。若提示失败，先检查文件名和版本，重新下载后再核对。校验值用于核对文件完整性，无法证明开发者身份。
+
+### 用 DMG 安装
+
+1. 双击 `SpaceSniffer-macOS.dmg`，等待访达打开磁盘镜像。
+2. 将 `SpaceSniffer.app` 拖到旁边的 `Applications` 文件夹，等待复制完成。
+3. 在访达侧边栏推出 SpaceSniffer 镜像，然后从「应用程序」打开 SpaceSniffer。
+
+### 用 PKG 或 ZIP 安装
+
+- **PKG**　双击安装包，按提示选择「继续」和「安装」。系统可能要求管理员确认。安装完成后，从「应用程序」启动。
+- **ZIP**　双击解压，把 `SpaceSniffer.app` 拖到「应用程序」。如果只想供当前用户使用，也可放在个人目录的 `~/Applications` 中。
+
+### 首次打开与权限
+
+当前版本使用本地 ad hoc 签名，PKG 未签名，发布包未经 Apple 公证。macOS 可能会提示无法验证开发者。
+
+- 如果已核对来源并愿意信任该版本，先尝试打开一次，再前往「系统设置 → 隐私与安全性」，查看是否有针对该应用或安装包的「仍要打开」选项。详见 [Apple 关于打开外部来源应用的说明](https://support.apple.com/zh-cn/102445)。
+- 如果系统提示文件损坏或包含恶意软件，请停止安装并核实来源。也可审阅代码后[自行构建](#从零构建)。
+- 首次扫描桌面、下载、文稿或外接卷时，按需要授予对应位置的读取权限。普通文件夹扫描无需预先开启完全磁盘访问权限。
+
+**更新与卸载**　更新前用 ⌘Q 退出，下载新版并替换原应用。卸载时退出应用，把 SpaceSniffer.app 移到废纸篓。自行导出的 CSV 会保留在原位置。
+
+## 第一次扫描
+
+例如，你想找出「下载」里超过 500 MB、至少 90 天未修改的视频。
+
+1. 在起始页点击「下载」。也可以拖入一个文件夹，或按 ⌘O 选择位置。在系统选择器中按 ⇧⌘G 可以直接输入路径。
+2. 等待矩形逐渐出现。先观察大块，再双击感兴趣的文件夹。若要在整个下载目录中查找，按 ⇧⌘↑ 回到扫描根目录。
+3. 按 ⌘F 输入 `*.mov;*.mp4;>500mb;>=90d`。图块和详情栏会按匹配的文件重新计算。筛选只处理缓存的扫描结果。
+4. 单击一个文件，在右栏核对大小和修改时间。双击文件或右键选择「在访达中显示」，确认它的位置和用途。
+5. 如需保留清单，等扫描完成后按 ⌘E 导出 CSV。清空筛选框可恢复完整视图。
+
+### 浏览树图和列表
+
+| 操作 | 效果 |
+| --- | --- |
+| 单击目录块或目录标题 | 选中目录。空间足够时，在原位置多展开一层 |
+| 双击目录 | 将该目录放大到整个视图。用顶部路径栏返回任意祖先目录 |
+| 悬停在图块上 | 查看名称、路径和占用大小 |
+| 单击斜纹区域 | 切到该目录的完整列表，查看合并显示的小项目 |
+| 使用工具栏的 − 和 + | 调整同时显示的目录层级，范围为 1 到 8 |
+| 打开右侧详情栏 | 查看所选项目的占比、文件数、修改日期和子项排行。取消选择后显示当前目录 |
+| 打开「显示与扫描选项」 | 切换磁盘占用与文件大小，选择按目录、按文件类型或经典配色 |
+
+**停止与刷新**　扫描中按 ⌘R 会停止并保留部分结果。再次按 ⌘R 会从最初选择的位置重新扫描。默认检测到文件变化时只提示刷新。启用「内容变化时自动重扫」后，应用会合并短时间内的变化，再重扫整个所选位置。频繁写入的大目录建议手动刷新。
+
+**导出范围**　⌘E 导出当前浏览目录及其符合筛选条件的后代。仅选中一个子目录不会缩小导出范围，需要先双击进入。UTF-8 CSV 包含绝对路径、类型、磁盘占用、文件大小、文件数和 UTC 修改时间。分享前请检查路径中是否包含用户名或私人文件名。
+
+## 组合筛选
+
+用英文或中文分号分隔条件。名称匹配不区分大小写。`*` 匹配任意长度的字符，`?` 匹配一个字符。下列示例可以直接粘贴到筛选框。
+
+| 筛选条件 | 显示内容 |
+| --- | --- |
+| `report` | 名称包含 report 的文件，以及名称包含 report 的目录中的文件 |
+| `IMG_????.jpg` | IMG_ 后跟四个字符的 JPG 文件 |
+| `*.jpg;*.heic;>5mb` | 超过 5 MB 的 JPG 或 HEIC 图片 |
+| `/Downloads;>=1gib` | 目录名包含 Downloads 的目录树中至少 1 GiB 的文件 |
+| `>30d;<1year` | 修改时间距今超过 30 天且不足一年 |
+| `:red;>100mb` | 带红色标记且超过 100 MB 的文件 |
+
+在条件前加 `|` 可排除匹配项。例如 `*.mov;>6months;|draft*` 会排除以 draft 开头的 MOV 文件，`|/node_modules` 排除目录名包含 node_modules 的子树，`|:all` 只保留未标记项。
+
+- **组合规则**　多个正向文件名和颜色条件只需命中一个。多个正向目录条件也只需命中一个。大小、时间和排除条件须同时满足。因此 `*.zip;:red` 会同时列出 ZIP 文件和红色标记项。
+- **大小**　支持 `>`、`>=`、`<`、`<=`。按当前选定的统计方式比较每个文件。省略单位时按字节计，`MB` 为 1,000,000 字节，`MiB` 为 1,048,576 字节。也支持 KB、GB、TB 及对应的二进制单位。
+- **时间**　比较的是距上次修改的时长。`<7d` 表示最近七天，`>7d` 表示超过七天。`m` 是分钟，`mb` 是兆字节。一个月按 30 天，一年按 365 天计算。
+
+### 临时标记
+
+右键图块或用详情栏选择颜色。树图有键盘焦点时，用 1、2、3、4 分别切换红、黄、绿、蓝标记，0 清除单项标记。筛选时可用 `:red`、`:yellow`、`:green`、`:blue` 或 `:all`。
+
+标记目录后，后代在筛选时继承颜色。标记仅在当前扫描会话内有效，不写入访达标签。返回起始页、切换扫描位置或关闭窗口会清空标记。
+
+## 快捷键
+
+| 快捷键 | 操作 |
+| --- | --- |
+| ⌘N / ⌘O / ⌥⌘O | 新窗口、选择文件夹、返回起始页 |
+| ⌘R | 停止扫描或重新扫描 |
+| ⌘[ / ⌘] | 后退、前进 |
+| ⌘↑ / ⇧⌘↑ | 上一级、扫描根目录 |
+| ⌘− / ⌘+ | 减少、增加树图层级 |
+| ⌘F / ⌘L / ⌘I | 聚焦筛选框、切换树图与列表、显示或隐藏详情 |
+| ⌘E / ⌘? | 导出 CSV、查看使用指南 |
+
+## 从零构建
+
+### 1. 准备开发环境
+
+使用 Mac，安装与本机 macOS 版本兼容的 [Xcode](https://developer.apple.com/xcode/)。首次打开 Xcode，完成许可确认和附加组件安装。项目使用 Swift Package Manager，`Package.swift` 声明 Swift 工具版本 5.9，部署目标为 macOS 14，无第三方包依赖。无需安装 Homebrew 或 CocoaPods。
+
+在「终端」运行以下命令，确认能找到 Git、Swift 和 macOS SDK。
+
+```sh
+git --version
+xcode-select -p
+xcodebuild -version
+swift --version
+xcrun --sdk macosx --show-sdk-path
+```
+
+如果已安装完整 Xcode，但 `xcodebuild` 提示当前路径指向 Command Line Tools，可以在当前终端窗口指定 Xcode。若 Xcode 安装位置不同，请替换实际路径。
+
+```sh
+export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+xcodebuild -version
+```
+
+### 2. 下载源码并运行测试
+
+在准备存放项目的目录中执行以下命令。默认获取主分支最新源码。
+
+```sh
+git clone https://github.com/RichardThunder/space_sniffer4mac.git
+cd space_sniffer4mac
 swift test
+```
+
+后续命令都在项目根目录执行。测试使用临时目录，覆盖文件遍历、链接去重、稀疏文件、取消、筛选、布局、导出和导航。检查各测试套件是否均为 `0 failures`。
+
+### 3. 构建并启动应用
+
+```sh
 ./Scripts/build-app.sh
 open dist/SpaceSniffer.app
 ```
 
-运行 `./Scripts/package-release.sh` 可在 `dist/` 生成 DMG、PKG、ZIP 和校验文件。
+脚本编译 arm64 与 x86_64 两种架构，生成图标，复制许可文件，进行本地签名和验证。生成的 `dist/SpaceSniffer.app` 可直接运行，`dist/SpaceSniffer-macOS.zip` 可用于复制到其他 Mac。需要安装时，用访达将应用拖到「应用程序」。
 
-也可直接指定目录启动一个新进程。
+想验证构建结果，可以检查架构和签名，再新开一个进程扫描项目自己的 Sources 目录。
 
 ```sh
+lipo -archs dist/SpaceSniffer.app/Contents/MacOS/SpaceSniffer
+codesign --verify --deep --strict --verbose=2 dist/SpaceSniffer.app
 open -n dist/SpaceSniffer.app --args --scan "$PWD/Sources"
 ```
 
-## 实现和参考
+第一条命令应列出 `arm64` 和 `x86_64`，最后一条应显示源码目录的树图。日常调试也可以在 Xcode 中打开 `Package.swift`，选择 SpaceSniffer 和 My Mac，按 ⌘R 运行。
 
-Windows 版公开资料描述了按面积嵌套的树图、扫描中导航、分层展开、组合筛选与临时标记。参考了 [Uderzo 产品说明](https://www.uderzo.it/main_products/space_sniffer/)、[功能介绍](https://www.uderzo.it/main_products/space_sniffer/features.html)、[操作技巧](https://www.uderzo.it/main_products/space_sniffer/tips_and_tricks.html) 与 [Windows 版使用手册](https://static.nebula-soft.com/CSEC-TOOL/Windows/SpaceSniffer/2.0.3.12/SpaceSniffer%20User%20Manual.pdf)。未找到可供移植的原版源码。以下实现基于公开行为独立设计。
+### 4. 制作安装包（可选）
 
-| 模块 | 设计 |
+```sh
+./Scripts/package-release.sh
+(cd dist && shasum -a 256 -c SHA256SUMS.txt)
+```
+
+打包脚本会自动调用构建脚本，创建并检查 DMG 和 PKG。`dist/` 下会有应用、三种下载包及 `SHA256SUMS.txt`。校验时三个包均应显示 `OK`。脚本不包含 Developer ID 签名或 Apple 公证步骤。
+
+## 常见问题
+
+**为什么扫描合计和访达显示的已用空间不同？**
+
+默认「磁盘占用」使用 `st_blocks × 512`，「文件大小」使用 `st_size`。稀疏文件、压缩文件和云端占位文件的两者可能相差很大。目录按所含普通文件求和，不计目录自身元数据。整卷概览还会显示系统报告的可用空间。APFS 快照、共享数据块、系统开销和访问限制都可能造成差额。文件占用合计不能直接当作可回收空间。
+
+**为什么有些目录和文件没有显示？**
+
+扫描包含隐藏文件和应用包内部目录。零字节文件没有图块，清空筛选后用 ⌘L 查看列表。扫描不会跟随目录内的符号链接，跳过特殊文件与其他卷的挂载点。硬链接按设备和 inode 去重，计入首次遍历到的路径。启动盘扫描排除 `/System/Volumes` 和 `/Volumes`，外接磁盘请单独选择。
+
+**出现「无法读取」怎么办？**
+
+点击底部警告查看前 100 条错误。先确认磁盘仍然连接、路径仍然存在。如果确实需要查看受保护目录，可在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中添加当前使用的 SpaceSniffer.app，退出并重新打开后重扫。只在需要时授予该权限。
+
+**筛选后为什么一片空白？**
+
+筛选保留当前浏览位置。先清空条件，再按 ⇧⌘↑ 返回扫描根目录。若正在扫描，请等待所需目录被读取。网络卷可能无法及时通知文件变化，可按 ⌘R 手动重扫。
+
+## 项目结构与参考
+
+| 位置 | 职责 |
 | --- | --- |
-| `Sources/DiskWalk` | C 封装 Darwin 的物理目录遍历，读取文件元数据及错误 |
-| `Sources/DiskCore` | 后台扫描时复用已完成的不可变子树，周期性发布快照。筛选保留祖先并重新汇总。矩形布局按面积降序使用 Squarified Treemap 算法 |
-| `Sources/SpaceSniffer` | SwiftUI 负责窗口、导航和列表，AppKit 负责绘图与鼠标命中测试。文件变化由 FSEvents 提示，过时任务的结果会被丢弃 |
-| `Tests` | 用临时目录覆盖硬链接、符号链接、隐藏文件、稀疏文件、取消、筛选、布局、CSV 转义及窗口会话状态 |
+| [DiskWalk](Sources/DiskWalk) | 用 C 封装 Darwin 目录遍历，读取文件元数据和错误 |
+| [DiskCore](Sources/DiskCore) | 后台扫描、不可变子树复用、筛选、Squarified Treemap 布局与 CSV 导出 |
+| [SpaceSniffer](Sources/SpaceSniffer) | SwiftUI 窗口和导航、AppKit 树图绘制和鼠标交互、FSEvents 变化通知 |
+| [Tests](Tests) | 扫描引擎与窗口会话测试 |
+| [Scripts](Scripts) | 应用图标、通用二进制构建与安装包制作 |
 
-每个窗口独立扫描。当前版本没有 Windows 的 NTFS 备用数据流、跨窗口共享扫描缓存、原版快照格式或自定义导出脚本。
+交互设计参考原作的[功能介绍](https://www.uderzo.it/main_products/space_sniffer/features.html)和[操作技巧](https://www.uderzo.it/main_products/space_sniffer/tips_and_tricks.html)。每个窗口独立扫描，当前版本不支持原版快照格式、NTFS 备用数据流或自定义导出脚本。已在 Apple Silicon 上完成实机测试，Intel 架构已通过构建检查，尚未实机验证。
+
+## 许可
+
+本仓库的独立实现和文档采用 [MIT 许可证](LICENSE)，版权归 RichardThunder 所有。分发软件副本或实质性部分时，请保留版权声明与许可声明。该许可不涵盖 Windows 原作及其素材。
