@@ -39,7 +39,7 @@ struct Launcher: View {
                     HStack(spacing: 17) {
                         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 90,height: 90)
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("SpaceSniffer").font(.system(size: 32, weight: .bold, design: .rounded))
+                            Text("DiskIsle · 盘屿").font(.system(size: 32, weight: .bold, design: .rounded))
                             Text("选择一个位置，查看哪些文件占用了磁盘空间。")
                                 .font(.system(size: 14)).foregroundStyle(.secondary)
                         }
@@ -121,7 +121,7 @@ struct Guide: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 17) {
-            Text("使用 SpaceSniffer").font(.title2.bold())
+            Text("使用 DiskIsle").font(.title2.bold())
             Text("矩形越大，占用越多。单击文件夹展开一层，双击进入。右键在访达中定位或添加临时标记。斜纹区域合并了较小的项目，单击可查看列表。")
             Divider()
             Text("组合筛选").font(.headline)

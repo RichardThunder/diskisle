@@ -249,7 +249,7 @@ final class Session: ObservableObject {
         guard !exporting, let current, let source = url(focus) else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = "SpaceSniffer - \(current.name).csv"
+        panel.nameFieldStringValue = "DiskIsle - \(current.name).csv"
         panel.prompt = "导出"
         guard panel.runModal() == .OK, let dest = panel.url else { return }
         exporting = true

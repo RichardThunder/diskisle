@@ -1,6 +1,6 @@
 import XCTest
 import DiskCore
-@testable import SpaceSniffer
+@testable import DiskIsle
 
 final class SessionTests: XCTestCase {
     @MainActor

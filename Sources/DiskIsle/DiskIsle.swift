@@ -1,9 +1,9 @@
 import SwiftUI
 import DiskCore
 
-@main struct SpaceSnifferApp: App {
+@main struct DiskIsleApp: App {
     var body: some Scene {
-        WindowGroup("SpaceSniffer") {
+        WindowGroup("DiskIsle") {
             Workspace()
         }
         .defaultSize(width: 1120, height: 728)
@@ -45,7 +45,7 @@ private struct Workspace: View {
         .onDisappear { model.home() }
         .focusedSceneObject(model)
         .sheet(isPresented: $model.help) { Guide() }
-        .alert("SpaceSniffer", isPresented: Binding(get: { model.error != nil },
+        .alert("DiskIsle", isPresented: Binding(get: { model.error != nil },
                                                   set: { if !$0 { model.error = nil } })) {
             Button("好") { model.error = nil }
         } message: { Text(model.error ?? "") }
@@ -77,7 +77,7 @@ private struct DiskCommands: Commands {
             }.disabled(model?.source == nil)
         }
         CommandGroup(replacing: .help) {
-            Button("SpaceSniffer 使用指南") { model?.help = true }.keyboardShortcut("?")
+            Button("DiskIsle 使用指南") { model?.help = true }.keyboardShortcut("?")
         }
     }
 }

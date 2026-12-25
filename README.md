@@ -1,4 +1,4 @@
-# SpaceSniffer for macOS
+# DiskIsle（盘屿）for macOS
 
 用一张交互式矩形树图找出最占空间的文件和文件夹。**方块越大，占用越多。** 扫描过程中就能进入目录、筛选文件，最后在访达中定位原文件。扫描只读取元数据，分析在本机完成，应用没有直接删除文件的操作。
 
@@ -14,35 +14,35 @@
 
 ## 下载安装
 
-打开 [GitHub Releases 最新版本](https://github.com/RichardThunder/space_sniffer4mac/releases/latest)，在 **Assets** 中任选一种安装包。三种格式包含同一个应用，无需重复安装。仅使用应用时无需安装 Xcode。GitHub 自动生成的 `Source code` 压缩包供自行构建使用。
+打开 [GitHub Releases 最新版本](https://github.com/RichardThunder/diskisle/releases/latest)，在 **Assets** 中任选一种安装包。三种格式包含同一个应用，无需重复安装。仅使用应用时无需安装 Xcode。GitHub 自动生成的 `Source code` 压缩包供自行构建使用。
 
 | 下载 | 适合场景 |
 | --- | --- |
-| [SpaceSniffer-macOS.dmg](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.dmg) | 推荐。用访达拖放安装 |
-| [SpaceSniffer-macOS.pkg](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.pkg) | 用系统安装向导安装到 `/Applications` |
-| [SpaceSniffer-macOS.zip](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SpaceSniffer-macOS.zip) | 解压后自行选择存放位置 |
+| [DiskIsle-macOS.dmg](https://github.com/RichardThunder/diskisle/releases/latest/download/DiskIsle-macOS.dmg) | 推荐。用访达拖放安装 |
+| [DiskIsle-macOS.pkg](https://github.com/RichardThunder/diskisle/releases/latest/download/DiskIsle-macOS.pkg) | 用系统安装向导安装到 `/Applications` |
+| [DiskIsle-macOS.zip](https://github.com/RichardThunder/diskisle/releases/latest/download/DiskIsle-macOS.zip) | 解压后自行选择存放位置 |
 
 ### 核对下载文件
 
-从同一个版本下载 [SHA256SUMS.txt](https://github.com/RichardThunder/space_sniffer4mac/releases/latest/download/SHA256SUMS.txt)，与安装包一起放到「下载」目录。打开「终端」，以下命令以 DMG 为例，只检查这一份文件。
+从同一个版本下载 [SHA256SUMS.txt](https://github.com/RichardThunder/diskisle/releases/latest/download/SHA256SUMS.txt)，与安装包一起放到「下载」目录。打开「终端」，以下命令以 DMG 为例，只检查这一份文件。
 
 ```sh
 cd "$HOME/Downloads"
-grep '  SpaceSniffer-macOS.dmg$' SHA256SUMS.txt | shasum -a 256 -c -
+grep '  DiskIsle-macOS.dmg$' SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
 如果下载了 PKG 或 ZIP，把命令中的 `.dmg` 改成 `.pkg` 或 `.zip`。看到 `OK` 表明文件与该版本的校验值一致。若提示失败，先检查文件名和版本，重新下载后再核对。校验值用于核对文件完整性，无法证明开发者身份。
 
 ### 用 DMG 安装
 
-1. 双击 `SpaceSniffer-macOS.dmg`，等待访达打开磁盘镜像。
-2. 将 `SpaceSniffer.app` 拖到旁边的 `Applications` 文件夹，等待复制完成。
-3. 在访达侧边栏推出 SpaceSniffer 镜像，然后从「应用程序」打开 SpaceSniffer。
+1. 双击 `DiskIsle-macOS.dmg`，等待访达打开磁盘镜像。
+2. 将 `DiskIsle.app` 拖到旁边的 `Applications` 文件夹，等待复制完成。
+3. 在访达侧边栏推出 DiskIsle 镜像，然后从「应用程序」打开 DiskIsle。
 
 ### 用 PKG 或 ZIP 安装
 
 - **PKG**　双击安装包，按提示选择「继续」和「安装」。系统可能要求管理员确认。安装完成后，从「应用程序」启动。
-- **ZIP**　双击解压，把 `SpaceSniffer.app` 拖到「应用程序」。如果只想供当前用户使用，也可放在个人目录的 `~/Applications` 中。
+- **ZIP**　双击解压，把 `DiskIsle.app` 拖到「应用程序」。如果只想供当前用户使用，也可放在个人目录的 `~/Applications` 中。
 
 ### 首次打开与权限
 
@@ -52,7 +52,9 @@ grep '  SpaceSniffer-macOS.dmg$' SHA256SUMS.txt | shasum -a 256 -c -
 - 如果系统提示文件损坏或包含恶意软件，请停止安装并核实来源。也可审阅代码后[自行构建](#从零构建)。
 - 首次扫描桌面、下载、文稿或外接卷时，按需要授予对应位置的读取权限。普通文件夹扫描无需预先开启完全磁盘访问权限。
 
-**更新与卸载**　更新前用 ⌘Q 退出，下载新版并替换原应用。卸载时退出应用，把 SpaceSniffer.app 移到废纸篓。自行导出的 CSV 会保留在原位置。
+**从 v1.0.0 升级**　项目从 v1.0.1 起更名为 DiskIsle（盘屿）。新版使用独立的应用标识，可与旧版 SpaceSniffer.app 并存。按上面的步骤安装并启动 DiskIsle，按需重新授权。确认新版可用后，可以退出并移除旧版。
+
+**更新与卸载**　更新前用 ⌘Q 退出，下载新版并替换原应用。卸载时退出应用，把 DiskIsle.app 移到废纸篓。自行导出的 CSV 会保留在原位置。
 
 ## 第一次扫描
 
@@ -153,8 +155,8 @@ xcodebuild -version
 在准备存放项目的目录中执行以下命令。默认获取主分支最新源码。
 
 ```sh
-git clone https://github.com/RichardThunder/space_sniffer4mac.git
-cd space_sniffer4mac
+git clone https://github.com/RichardThunder/diskisle.git
+cd diskisle
 swift test
 ```
 
@@ -164,20 +166,20 @@ swift test
 
 ```sh
 ./Scripts/build-app.sh
-open dist/SpaceSniffer.app
+open dist/DiskIsle.app
 ```
 
-脚本编译 arm64 与 x86_64 两种架构，生成图标，复制许可文件，进行本地签名和验证。生成的 `dist/SpaceSniffer.app` 可直接运行，`dist/SpaceSniffer-macOS.zip` 可用于复制到其他 Mac。需要安装时，用访达将应用拖到「应用程序」。
+脚本编译 arm64 与 x86_64 两种架构，生成图标，复制许可文件，进行本地签名和验证。生成的 `dist/DiskIsle.app` 可直接运行，`dist/DiskIsle-macOS.zip` 可用于复制到其他 Mac。需要安装时，用访达将应用拖到「应用程序」。
 
 想验证构建结果，可以检查架构和签名，再新开一个进程扫描项目自己的 Sources 目录。
 
 ```sh
-lipo -archs dist/SpaceSniffer.app/Contents/MacOS/SpaceSniffer
-codesign --verify --deep --strict --verbose=2 dist/SpaceSniffer.app
-open -n dist/SpaceSniffer.app --args --scan "$PWD/Sources"
+lipo -archs dist/DiskIsle.app/Contents/MacOS/DiskIsle
+codesign --verify --deep --strict --verbose=2 dist/DiskIsle.app
+open -n dist/DiskIsle.app --args --scan "$PWD/Sources"
 ```
 
-第一条命令应列出 `arm64` 和 `x86_64`，最后一条应显示源码目录的树图。日常调试也可以在 Xcode 中打开 `Package.swift`，选择 SpaceSniffer 和 My Mac，按 ⌘R 运行。
+第一条命令应列出 `arm64` 和 `x86_64`，最后一条应显示源码目录的树图。日常调试也可以在 Xcode 中打开 `Package.swift`，选择 DiskIsle 和 My Mac，按 ⌘R 运行。
 
 ### 4. 制作安装包（可选）
 
@@ -200,7 +202,7 @@ open -n dist/SpaceSniffer.app --args --scan "$PWD/Sources"
 
 **出现「无法读取」怎么办？**
 
-点击底部警告查看前 100 条错误。先确认磁盘仍然连接、路径仍然存在。如果确实需要查看受保护目录，可在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中添加当前使用的 SpaceSniffer.app，退出并重新打开后重扫。只在需要时授予该权限。
+点击底部警告查看前 100 条错误。先确认磁盘仍然连接、路径仍然存在。如果确实需要查看受保护目录，可在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中添加当前使用的 DiskIsle.app，退出并重新打开后重扫。只在需要时授予该权限。
 
 **筛选后为什么一片空白？**
 
@@ -212,7 +214,7 @@ open -n dist/SpaceSniffer.app --args --scan "$PWD/Sources"
 | --- | --- |
 | [DiskWalk](Sources/DiskWalk) | 用 C 封装 Darwin 目录遍历，读取文件元数据和错误 |
 | [DiskCore](Sources/DiskCore) | 后台扫描、不可变子树复用、筛选、Squarified Treemap 布局与 CSV 导出 |
-| [SpaceSniffer](Sources/SpaceSniffer) | SwiftUI 窗口和导航、AppKit 树图绘制和鼠标交互、FSEvents 变化通知 |
+| [DiskIsle](Sources/DiskIsle) | SwiftUI 窗口和导航、AppKit 树图绘制和鼠标交互、FSEvents 变化通知 |
 | [Tests](Tests) | 扫描引擎与窗口会话测试 |
 | [Scripts](Scripts) | 应用图标、通用二进制构建与安装包制作 |
 

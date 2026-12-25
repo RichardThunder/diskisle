@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "SpaceSniffer",
+    name: "DiskIsle",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "SpaceSniffer", targets: ["SpaceSniffer"])],
+    products: [.executable(name: "DiskIsle", targets: ["DiskIsle"])],
     targets: [
         .target(name: "DiskWalk"),
         .target(name: "DiskCore", dependencies: ["DiskWalk"]),
-        .executableTarget(name: "SpaceSniffer", dependencies: ["DiskCore"]),
+        .executableTarget(name: "DiskIsle", dependencies: ["DiskCore"]),
         .testTarget(name: "DiskCoreTests", dependencies: ["DiskCore"]),
-        .testTarget(name: "SpaceSnifferTests", dependencies: ["SpaceSniffer", "DiskCore"])
+        .testTarget(name: "DiskIsleTests", dependencies: ["DiskIsle", "DiskCore"])
     ]
 )
