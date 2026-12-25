@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./Scripts/build-app.sh
-stage="$(mktemp -d .build/release.XXXXXX)"
+stage="$(mktemp -d "$PWD/.build/release.XXXXXX")"
 trap 'rm -r "$stage"' EXIT
 app=dist/SpaceSniffer.app
 base=SpaceSniffer-macOS
